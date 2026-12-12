@@ -705,12 +705,15 @@
   }
 
   async function deleteSlide(rec) {
+    if (slideIndex(rec) < 0) return;
+    // D'abord le stockage, puis l'affichage : un rechargement juste après ne
+    // doit pas faire réapparaître la diapo.
+    await Store.remove(rec.id);
     var i = slideIndex(rec);
     if (i < 0) return;
     state.slides.splice(i, 1);
     if (state.currentRef === rec) state.currentRef = null;
     releaseThumb(rec);
-    await Store.remove(rec.id);
     state.lastDeleted = { rec: rec, index: i };
     renderGallery();
     if (state.lightbox >= 0) {
@@ -734,11 +737,15 @@
     if (!state.slides.length) return;
     var ok = window.confirm('Effacer les ' + state.slides.length + ' diapos capturées ?\n\nPense à exporter en PDF ou en ZIP avant si tu veux les garder.');
     if (!ok) return;
-    state.slides.forEach(releaseThumb);
-    state.slides = [];
-    state.currentRef = null;
-    state.lastDeleted = null;
+    var cleared = state.slides.slice();
     await Store.clear();
+    cleared.forEach(releaseThumb);
+    // Une capture a pu se terminer pendant l'effacement : on la garde.
+    var kept = state.slides.filter(function (s) { return cleared.indexOf(s) < 0; });
+    for (var i = 0; i < kept.length; i++) await Store.put(kept[i]);
+    state.slides = kept;
+    state.currentRef = lastSlide();
+    state.lastDeleted = null;
     renderGallery();
     toast('Toutes les diapos ont été effacées.');
   }

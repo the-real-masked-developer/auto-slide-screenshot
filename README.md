@@ -6,6 +6,8 @@ Capture **automatiquement chaque diapo** de tes cours en visio (Teams, Zoom, Mee
 
 Rien à installer, aucun compte : tout tourne dans ton navigateur et **aucune image n'est envoyée sur Internet**.
 
+> Le lien ci-dessus marche une fois GitHub Pages activé : dans le dépôt, **Settings → Pages → Build and deployment → Source : « Deploy from a branch »**, branche `main`, dossier `/ (root)`, puis **Save**. Le site est en ligne une minute plus tard. Sans ça, voir [Utilisation hors ligne](#utilisation-hors-ligne).
+
 ---
 
 ## Utilisation
