@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auto Slide Screenshot</title>
+  <meta name="description" content="Capture automatiquement chaque diapo d'un cours en visio et exporte-les en PDF ou en ZIP. Tout reste sur ton ordinateur.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📸</span>
+      <div>
+        <h1>Auto Slide Screenshot</h1>
+        <p>Capture automatique des diapos de tes cours en visio · export PDF ou ZIP</p>
+      </div>
+    </div>
+    <div class="privacy" title="Aucune image n'est envoyée sur Internet : tout est traité et stocké dans ton navigateur.">🔒 Tout reste sur ton ordinateur</div>
+  </header>
+
+  <div id="unsupported" class="banner" hidden>
+    Ton navigateur ne permet pas le partage d'écran. Utilise <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Firefox</strong> sur ordinateur.
+  </div>
+
+  <main class="layout">
+    <!-- 1. Source -->
+    <section class="card source">
+      <div class="card-head">
+        <h2><span class="step">1</span> Écran à surveiller</h2>
+        <div class="actions">
+          <button id="btn-share" class="btn primary" type="button">🖥️ Partager un écran</button>
+          <button id="btn-stop-share" class="btn ghost" type="button" hidden>Arrêter le partage</button>
+        </div>
+      </div>
+
+      <div id="placeholder" class="placeholder">
+        <p><strong>Clique sur « Partager un écran »</strong> et choisis l'écran (ou la fenêtre) où s'affichent les diapos.</p>
+        <p class="muted">Ensuite, trace un rectangle sur l'aperçu autour de la zone des diapos. La zone est mémorisée pour les prochains cours.</p>
+      </div>
+
+      <div id="stage" class="stage" hidden>
+        <video id="video" muted playsinline></video>
+        <canvas id="overlay" aria-label="Aperçu de l'écran : glisse pour sélectionner la zone des diapos"></canvas>
+      </div>
+
+      <div id="crop-bar" class="crop-bar" hidden>
+        <span id="crop-info" class="crop-info"></span>
+        <span class="muted hint">Glisse sur l'aperçu pour tracer la zone. Tu peux ensuite la déplacer ou tirer sur un coin.</span>
+        <button id="btn-full" class="btn small ghost" type="button">Écran entier</button>
+      </div>
+    </section>
+
+    <!-- 2. Capture -->
+    <section class="card control">
+      <div class="card-head">
+        <h2><span class="step">2</span> Capture</h2>
+      </div>
+
+      <div class="control-buttons">
+        <button id="btn-start" class="btn primary big" type="button" disabled>▶ Démarrer</button>
+        <button id="btn-pause" class="btn big" type="button" hidden>⏸ Pause</button>
+        <button id="btn-snap" class="btn" type="button" disabled title="Raccourci clavier : C">📷 Capturer maintenant</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="status-text">Partage ton écran pour commencer</span>
+      </div>
+      <div id="meter" class="meter muted"></div>
+
+      <div id="last" class="last" hidden>
+        <img id="last-img" alt="Dernière diapo capturée">
+        <div>
+          <div class="muted small">Dernière capture</div>
+          <div id="last-info"></div>
+        </div>
+      </div>
+
+      <details class="settings">
+        <summary>⚙️ Réglages</summary>
+        <div class="setting">
+          <label for="s-interval">Vérifier l'écran toutes les</label>
+          <select id="s-interval" data-setting="interval" data-type="number">
+            <option value="0.5">0,5 seconde</option>
+            <option value="1">1 seconde</option>
+            <option value="2">2 secondes</option>
+            <option value="3">3 secondes</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label for="s-stable">Image stable pendant <output id="o-stableDelay"></output> avant capture</label>
+          <input id="s-stable" type="range" min="0.5" max="5" step="0.5" data-setting="stableDelay" data-type="number">
+          <small class="muted">Évite de capturer une transition ou une diapo encore floue.</small>
+        </div>
+        <div class="setting">
+          <label for="s-threshold">Seuil de changement : <output id="o-threshold"></output> de l'image</label>
+          <input id="s-threshold" type="range" min="0.2" max="10" step="0.1" data-setting="threshold" data-type="number">
+          <small class="muted">Plus bas = plus sensible. Augmente-le si des captures se déclenchent pour rien.</small>
+        </div>
+        <label class="check"><input type="checkbox" data-setting="skipDuplicates"> Ignorer les diapos déjà capturées (retour en arrière)</label>
+        <label class="check"><input type="checkbox" data-setting="mergeBuilds"> Fusionner les animations : garder seulement la diapo complète quand des éléments apparaissent un par un</label>
+        <label class="check"><input type="checkbox" data-setting="skipBlank"> Ignorer les écrans vides (tout noir, tout blanc…)</label>
+        <label class="check"><input type="checkbox" data-setting="sound"> Petit son à chaque capture</label>
+        <button id="btn-reset-settings" class="btn small ghost" type="button">Réglages par défaut</button>
+      </details>
+    </section>
+
+    <!-- 3. Diapos -->
+    <section class="card slides">
+      <div class="card-head">
+        <h2><span class="step">3</span> Diapos capturées <span id="count" class="badge">0</span></h2>
+      </div>
+
+      <div class="export-bar">
+        <label class="field grow">
+          <span>Nom du cours (pour les fichiers)</span>
+          <input id="course" type="text" data-setting="course" placeholder="ex : Macroéconomie – CM4" maxlength="80">
+        </label>
+        <label class="field">
+          <span>Images du ZIP</span>
+          <select id="format" data-setting="format">
+            <option value="png">PNG (qualité max)</option>
+            <option value="jpeg">JPEG (plus léger)</option>
+          </select>
+        </label>
+        <div class="export-buttons">
+          <button id="btn-pdf" class="btn primary" type="button" disabled>📄 Exporter en PDF</button>
+          <button id="btn-zip" class="btn primary" type="button" disabled>🗂️ Exporter en ZIP</button>
+          <button id="btn-clear" class="btn danger" type="button" disabled>🗑️ Tout effacer</button>
+        </div>
+      </div>
+
+      <p id="empty" class="empty muted">Aucune diapo pour l'instant. Elles apparaîtront ici automatiquement.</p>
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+
+  <footer class="foot muted">
+    Raccourcis : <kbd>C</kbd> capturer maintenant · <kbd>P</kbd> pause / reprise.
+    Les captures sont gardées dans ce navigateur jusqu'à ce que tu cliques sur « Tout effacer ».
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lightbox-bar">
+      <span id="lb-title"></span>
+      <div class="actions">
+        <a id="lb-download" class="btn small" download>⬇ Télécharger</a>
+        <button id="lb-delete" class="btn small danger" type="button">🗑️ Supprimer</button>
+        <button id="lb-close" class="btn small" type="button" aria-label="Fermer">✕</button>
+      </div>
+    </div>
+    <button id="lb-prev" class="lb-nav prev" type="button" aria-label="Diapo précédente">‹</button>
+    <img id="lb-img" alt="">
+    <button id="lb-next" class="lb-nav next" type="button" aria-label="Diapo suivante">›</button>
+  </div>
+
+  <div id="toast" class="toast" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-action" class="btn small" type="button" hidden></button>
+  </div>
+
+  <script src="js/detector.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
