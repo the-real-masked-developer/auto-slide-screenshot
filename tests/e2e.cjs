@@ -97,6 +97,7 @@ const MOCK = String.raw`
     show(name) { current = name; draw(); },
     setBlur(px) { blur = px; draw(); },
     setCursor(on) { cursor = on; },
+    resize(w, h) { c.width = w; c.height = h; draw(); },
     region: { x: S.x / W, y: S.y / H, w: S.w / W, h: S.h / H }
   };
   if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
@@ -239,13 +240,24 @@ function log(...a) { console.log('•', ...a); }
     await page.screenshot({ path: path.join(OUT, '3-visionneuse.png') });
     await page.keyboard.press('Escape');
 
-    // 11. Pause, puis rechargement : les diapos sont conservées.
+    // 11. La fenêtre partagée change de taille : alerte « zone à vérifier ».
     await page.click('#btn-pause');
+    assert.match(await page.textContent('#crop-info'), /^Source 1600 × 900 px · zone 960 × 540 px$/);
+    await page.evaluate(() => window.__mockScreen.resize(1280, 720));
+    await page.waitForFunction(() => /changé de taille \(1600 × 900 → 1280 × 720 px\)/.test(document.getElementById('toast-text').textContent), null, { timeout: 5000 });
+    assert.match(await page.textContent('#crop-info'), /^⚠ Zone à vérifier/);
+    assert.match(await page.title(), /^⚠ /);
+    log('alerte taille :', await page.textContent('#toast-text'));
+    await page.click('#btn-full');
+    assert.doesNotMatch(await page.textContent('#crop-info'), /⚠/);
+    assert.doesNotMatch(await page.title(), /⚠/);
+
+    // 12. Rechargement : les diapos sont conservées.
     await page.reload();
     await page.waitForFunction(() => window.AutoSlide && AutoSlide.state.slides.length === 4, null, { timeout: 5000 });
     log('après rechargement :', await count(), 'diapos conservées');
 
-    // 12. Exports.
+    // 13. Exports.
     const [zipDl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-zip')]);
     const zipPath = path.join(OUT, zipDl.suggestedFilename());
     await zipDl.saveAs(zipPath);
@@ -288,7 +300,7 @@ print(json.dumps({
     assert.equal(report.pdf_page0_images, 1);
     execFileSync('pdftoppm', ['-png', '-r', '30', '-f', '2', '-l', '2', pdfPath, path.join(OUT, 'pdf-page')]);
 
-    // 13. Format JPEG pour le ZIP.
+    // 14. Format JPEG pour le ZIP.
     await page.selectOption('#format', 'jpeg');
     const [jpgDl] = await Promise.all([page.waitForEvent('download'), page.click('#btn-zip')]);
     const jpgPath = path.join(OUT, 'jpeg-' + jpgDl.suggestedFilename());
@@ -297,7 +309,7 @@ print(json.dumps({
     assert.ok(jpgNames.slice(1).every((n) => n.endsWith('.jpg')));
     log('ZIP JPEG :', (fs.statSync(jpgPath).size / 1024).toFixed(0), 'Ko vs PNG', (fs.statSync(zipPath).size / 1024).toFixed(0), 'Ko');
 
-    // 14. Tout effacer.
+    // 15. Tout effacer.
     page.once('dialog', (d) => d.accept());
     await page.click('#btn-clear');
     await waitCount(0);

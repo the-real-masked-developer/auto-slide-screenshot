@@ -53,6 +53,25 @@ Pour désinstaller : clic droit sur l'icône (PC) ou, dans la fenêtre de l'app,
 
 Autres possibilités : supprimer une capture (avec « Annuler »), visionneuse plein écran (flèches ← →), téléchargement d'une seule image, pause/reprise (<kbd>P</kbd>), petit son à chaque capture.
 
+### Teams (ou la visio) réduit ou caché pendant le cours
+
+L'app capture ce que la visio **dessine**. Une fenêtre réduite n'est plus dessinée par le système : aucune app ne peut capturer le logiciel Teams quand il est réduit. Tout dépend donc de ce que tu partages :
+
+| Ce que tu partages dans l'app | Visio cachée sous d'autres fenêtres | Visio réduite |
+|---|---|---|
+| **Écran entier** | ❌ capture la fenêtre du dessus | ❌ |
+| **Fenêtre** du logiciel Teams | ✅ en principe (Windows 10/11, macOS) : fais un essai avant le cours | ❌ |
+| **Onglet** du navigateur (Teams dans Chrome ou Edge) | ✅ | ✅ |
+
+**Le plus simple pour tout réduire : suivre le cours dans le navigateur.**
+
+1. Ouvre le lien de la réunion et choisis **« Continuer dans ce navigateur »**, dans **le même navigateur** que l'app (Chrome ou Edge).
+2. Mets Teams dans sa propre fenêtre et **agrandis-la** : la taille de cette fenêtre = la qualité des captures.
+3. Dans l'app, « Partager un écran » → onglet **« Onglet Chrome »** (ou « Onglet Microsoft Edge ») → choisis l'onglet Teams.
+4. Trace la zone, démarre, puis réduis Teams et l'app : la capture continue.
+
+Ne change plus la taille de la fenêtre partagée pendant le cours : la zone tracée serait décalée. Si ça arrive, l'app l'indique (« ⚠ Zone à vérifier », aussi dans le titre de la fenêtre) et il suffit de retracer la zone.
+
 ### Prendre des notes en même temps
 
 Tu peux écrire dans Word (ou n'importe quel autre logiciel) pendant la capture :

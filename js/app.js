@@ -49,7 +49,10 @@
     refineUntil: 0,
     stickyUntil: 0,
     lightbox: -1,
-    lastDeleted: null
+    lastDeleted: null,
+    surfaceSize: null,   // taille de l'écran / la fenêtre / l'onglet partagé
+    sharedAt: 0,
+    sizeWarning: false   // la source a changé de taille : zone à vérifier
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -294,7 +297,9 @@
     var stream;
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({
-        video: { displaySurface: 'monitor', frameRate: { ideal: 5, max: 10 } },
+        // Sans limite explicite, Chrome réduit un onglet partagé à 1280 px de large :
+        // avec un maximum élevé, on obtient la taille réelle (jamais agrandie).
+        video: { displaySurface: 'monitor', frameRate: { ideal: 5, max: 10 }, width: { max: 7680 }, height: { max: 4320 } },
         audio: false,
         selfBrowserSurface: 'exclude',
         surfaceSwitching: 'include',
@@ -315,9 +320,13 @@
     video.srcObject = stream;
     try { await video.play(); } catch (e) { /* lecture déjà en cours */ }
     await waitForVideoSize();
+    state.surfaceSize = { w: video.videoWidth, h: video.videoHeight };
+    state.sharedAt = Date.now();
+    state.sizeWarning = false;
     state.lastTickSig = null;
     state.stableCount = 0;
     updateUI();
+    updateCounts();
     resizeOverlay();
     if (state.running) ticker.start(settings.interval * 1000);
     else setStatus('ready');
@@ -379,18 +388,46 @@
     state.lastTickSig = null;
     state.stableCount = 0;
     state.currentRef = null;
+    state.sizeWarning = false;
     updateCropInfo();
     drawOverlay();
+    updateCounts();
+  }
+
+  var SURFACES = {
+    monitor: ['Écran', 'L\'écran partagé a'],
+    window: ['Fenêtre', 'La fenêtre partagée a'],
+    browser: ['Onglet', 'L\'onglet partagé a']
+  };
+  function surface() {
+    var track = state.stream && state.stream.getVideoTracks()[0];
+    var kind = track && track.getSettings ? track.getSettings().displaySurface : '';
+    return SURFACES[kind] || ['Source', 'La source partagée a'];
+  }
+
+  // La fenêtre ou l'onglet partagé a changé de taille : la zone tracée peut
+  // être décalée (la mise en page de Teams ne s'agrandit pas proportionnellement).
+  function onVideoResize() {
+    resizeOverlay();
+    var w = video.videoWidth, h = video.videoHeight, prev = state.surfaceSize;
+    if (!state.stream || !w || !h) return;
+    state.surfaceSize = { w: w, h: h };
+    if (!prev || Date.now() - state.sharedAt < 3000) return; // ajustements au démarrage du partage
+    if (crop && (Math.abs(prev.w - w) > 2 || Math.abs(prev.h - h) > 2)) {
+      state.sizeWarning = true;
+      updateCropInfo();
+      updateCounts();
+      toast(surface()[1] + ' changé de taille (' + prev.w + ' × ' + prev.h + ' → ' + w + ' × ' + h +
+        ' px). Vérifie que la zone des diapos est toujours bien placée.');
+    }
   }
 
   function updateCropInfo(preview) {
     if (!hasVideo()) { el.cropInfo.textContent = ''; return; }
     var c = preview || crop;
-    if (!c) {
-      el.cropInfo.textContent = 'Écran entier : ' + video.videoWidth + ' × ' + video.videoHeight + ' px';
-      return;
-    }
-    el.cropInfo.textContent = 'Zone : ' + Math.round(c.w * video.videoWidth) + ' × ' + Math.round(c.h * video.videoHeight) + ' px';
+    var source = surface()[0] + ' ' + video.videoWidth + ' × ' + video.videoHeight + ' px';
+    var zone = c ? 'zone ' + Math.round(c.w * video.videoWidth) + ' × ' + Math.round(c.h * video.videoHeight) + ' px' : 'zone : tout';
+    el.cropInfo.textContent = (state.sizeWarning && !preview ? '⚠ Zone à vérifier · ' : '') + source + ' · ' + zone;
   }
 
   var overlayCtx = el.overlay.getContext('2d');
@@ -750,7 +787,7 @@
       el.lastImg.src = thumbUrl(last);
       el.lastInfo.textContent = 'Diapo #' + n + ' · ' + fmtTime(last.updatedAt || last.createdAt);
     }
-    document.title = (n ? '(' + n + ') ' : '') + (state.running ? '● ' : '') + 'Auto Slide Screenshot';
+    document.title = (state.sizeWarning ? '⚠ ' : '') + (n ? '(' + n + ') ' : '') + (state.running ? '● ' : '') + 'Auto Slide Screenshot';
     updateUI();
   }
 
@@ -1006,7 +1043,7 @@
 
     if (window.ResizeObserver) new ResizeObserver(resizeOverlay).observe(el.overlay);
     window.addEventListener('resize', resizeOverlay);
-    video.addEventListener('resize', resizeOverlay); // la résolution partagée a changé
+    video.addEventListener('resize', onVideoResize); // la taille de la source partagée a changé
 
     window.addEventListener('beforeunload', function (e) {
       if (state.running || state.exporting) { e.preventDefault(); e.returnValue = ''; }
