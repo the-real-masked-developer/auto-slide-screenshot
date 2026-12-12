@@ -66,7 +66,8 @@
     empty: $('empty'), gallery: $('gallery'),
     lightbox: $('lightbox'), lbImg: $('lb-img'), lbTitle: $('lb-title'), lbPrev: $('lb-prev'),
     lbNext: $('lb-next'), lbClose: $('lb-close'), lbDelete: $('lb-delete'), lbDownload: $('lb-download'),
-    toast: $('toast'), toastText: $('toast-text'), toastAction: $('toast-action')
+    toast: $('toast'), toastText: $('toast-text'), toastAction: $('toast-action'),
+    install: $('btn-install'), installDialog: $('install-dialog')
   };
   var video = el.video;
 
@@ -233,6 +234,55 @@
     toastTimer = setTimeout(hideToast, actionLabel ? 7000 : 4000);
   }
   function hideToast() { el.toast.hidden = true; }
+
+  // ------------------------------------------------------- installation
+  // Installée depuis Chrome, Edge ou Safari, l'app a sa propre fenêtre et son
+  // icône (menu Démarrer sur PC, dossier Applications / Dock sur Mac).
+
+  var installPrompt = null;
+
+  function isStandalone() {
+    var mm = window.matchMedia;
+    return (mm && (mm('(display-mode: standalone)').matches || mm('(display-mode: window-controls-overlay)').matches)) ||
+      navigator.standalone === true;
+  }
+
+  function updateInstallButton() {
+    // Impossible d'installer une page ouverte depuis un fichier local (file://).
+    el.install.hidden = !/^https?:$/.test(location.protocol) || isStandalone();
+  }
+
+  function setupInstall() {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Service worker non enregistré :', e); });
+    }
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      installPrompt = e;
+      updateInstallButton();
+    });
+    window.addEventListener('appinstalled', function () {
+      installPrompt = null;
+      el.install.hidden = true;
+      toast('App installée ! Tu la retrouves dans le menu Démarrer (PC) ou le dossier Applications (Mac).');
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq.addEventListener) mq.addEventListener('change', updateInstallButton);
+    }
+    el.install.addEventListener('click', function () {
+      if (installPrompt) {
+        var p = installPrompt;
+        installPrompt = null;
+        p.prompt();
+        return;
+      }
+      // Safari, Firefox ou invite déjà utilisée : on explique comment faire.
+      if (typeof el.installDialog.showModal === 'function') el.installDialog.showModal();
+      else el.installDialog.setAttribute('open', '');
+    });
+    updateInstallButton();
+  }
 
   // ------------------------------------------------------- partage d'écran
 
@@ -946,6 +996,7 @@
         else if (e.key === 'Delete') { var s = state.slides[state.lightbox]; if (s) deleteSlide(s); }
         return;
       }
+      if (el.installDialog.open) return;
       var t = e.target;
       if (e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)))) return;
       var k = e.key.toLowerCase();
@@ -965,6 +1016,7 @@
   async function init() {
     bindSettings();
     bindUI();
+    setupInstall();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
       el.unsupported.hidden = false;
       el.share.disabled = true;

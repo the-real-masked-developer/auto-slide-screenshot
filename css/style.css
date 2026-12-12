@@ -60,7 +60,8 @@ body {
   padding: 22px 24px 8px;
 }
 .brand { display: flex; align-items: center; gap: 14px; }
-.logo { font-size: 34px; line-height: 1; }
+.logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
 .brand p { margin: 2px 0 0; color: var(--muted); }
 .privacy {
@@ -449,3 +450,22 @@ kbd {
   max-width: calc(100vw - 32px);
 }
 .toast .btn { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .2); color: #fff; }
+
+/* ---------- Installation ---------- */
+.dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  padding: 22px 24px;
+  max-width: 560px;
+  width: calc(100vw - 32px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+.dialog::backdrop { background: rgba(8, 10, 16, .55); }
+.dialog h2 { margin: 0 0 6px; font-size: 19px; }
+.dialog h3 { margin: 0 0 2px; font-size: 15px; }
+.dialog p { margin: 0; }
+.install-steps { display: grid; gap: 12px; margin: 16px 0; }
+.install-steps section { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.dialog-actions { display: flex; justify-content: flex-end; }

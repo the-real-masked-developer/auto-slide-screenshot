@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b87ff"/>
+      <stop offset="1" stop-color="#2a4fc9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- diapo -->
+  <rect x="84" y="118" width="344" height="216" rx="24" fill="#ffffff"/>
+  <rect x="84" y="118" width="344" height="54" rx="24" fill="#dfe7ff"/>
+  <rect x="84" y="148" width="344" height="24" fill="#dfe7ff"/>
+  <rect x="116" y="134" width="150" height="22" rx="11" fill="#2a4fc9"/>
+  <circle cx="126" cy="214" r="9" fill="#2a4fc9"/>
+  <rect x="148" y="205" width="178" height="18" rx="9" fill="#9fb4ee"/>
+  <circle cx="126" cy="256" r="9" fill="#2a4fc9"/>
+  <rect x="148" y="247" width="136" height="18" rx="9" fill="#9fb4ee"/>
+  <circle cx="126" cy="298" r="9" fill="#2a4fc9"/>
+  <rect x="148" y="289" width="100" height="18" rx="9" fill="#9fb4ee"/>
+  <!-- pied de l'écran -->
+  <rect x="226" y="334" width="60" height="34" fill="#ffffff" opacity=".85"/>
+  <rect x="176" y="364" width="160" height="18" rx="9" fill="#ffffff" opacity=".85"/>
+  <!-- déclencheur -->
+  <circle cx="378" cy="358" r="76" fill="#ffb020" stroke="#ffffff" stroke-width="14"/>
+  <rect x="336" y="330" width="84" height="60" rx="12" fill="#ffffff"/>
+  <rect x="354" y="320" width="30" height="16" rx="5" fill="#ffffff"/>
+  <circle cx="378" cy="360" r="20" fill="#ffb020"/>
+  <circle cx="378" cy="360" r="9" fill="#ffffff"/>
+</svg>

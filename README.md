@@ -4,11 +4,28 @@ Capture **automatiquement chaque diapo** de tes cours en visio (Teams, Zoom, Mee
 
 **➡️ Ouvrir l'app : <https://the-real-masked-developer.github.io/auto-slide-screenshot/>**
 
-Rien à installer, aucun compte : tout tourne dans ton navigateur et **aucune image n'est envoyée sur Internet**.
+Aucun compte, et **aucune image n'est envoyée sur Internet** : tout se passe sur ton ordinateur. Tu peux l'utiliser directement dans le navigateur ou **l'installer comme une app** sur PC et Mac.
 
 > Le lien ci-dessus marche une fois GitHub Pages activé : dans le dépôt, **Settings → Pages → Build and deployment → Source : « Deploy from a branch »**, branche `main`, dossier `/ (root)`, puis **Save**. Le site est en ligne une minute plus tard. Sans ça, voir [Utilisation hors ligne](#utilisation-hors-ligne).
 
 ---
+
+## Installer l'app (PC et Mac)
+
+Une fois installée, l'app a sa propre fenêtre et son icône (menu Démarrer sur PC, dossier Applications / Dock sur Mac), et elle marche sans connexion.
+
+Ouvre le lien ci-dessus puis clique sur **« ⬇ Installer l'app »** en haut à droite. Sinon :
+
+| Navigateur | Comment installer |
+|---|---|
+| **Chrome** (PC et Mac) | Icône **Installer** à droite de la barre d'adresse, ou menu **⋮ → Caster, enregistrer et partager → Installer la page en tant qu'application** |
+| **Edge** (PC et Mac) | Menu **… → Applications → Installer ce site en tant qu'application** |
+| **Safari** (Mac, macOS 14+) | Menu **Fichier → Ajouter au Dock** |
+| **Firefox** | Pas d'installation possible : utilise Chrome ou Edge |
+
+Pour désinstaller : clic droit sur l'icône (PC) ou, dans la fenêtre de l'app, menu **⋮ → Désinstaller**.
+
+> L'installation demande que l'app soit en ligne (GitHub Pages) : elle n'est pas possible depuis un `index.html` ouvert en local.
 
 ## Utilisation
 
@@ -17,6 +34,8 @@ Rien à installer, aucun compte : tout tourne dans ton navigateur et **aucune im
 3. Sur l'aperçu, **trace un rectangle autour de la zone des diapos**. Tu peux ensuite le déplacer ou tirer sur un coin. La zone est mémorisée pour les cours suivants.
 4. Clique sur **« ▶ Démarrer »**. Chaque nouvelle diapo s'ajoute toute seule dans la galerie.
 5. À la fin du cours, donne un nom au cours puis clique sur **« Exporter en PDF »** ou **« Exporter en ZIP »**.
+
+Ça marche avec les logiciels de visio installés (Teams, Zoom…) comme avec ceux du navigateur : l'app capture ce qui est **affiché à l'écran**, quel que soit le programme qui l'affiche.
 
 > Laisse l'onglet de l'app ouvert pendant le cours : tu peux mettre la fenêtre sur ton autre écran, la réduire ou afficher un autre onglet. Les captures sont sauvegardées au fur et à mesure dans le navigateur : un rechargement ou une fermeture accidentelle ne les fait pas perdre.
 
@@ -33,6 +52,14 @@ Rien à installer, aucun compte : tout tourne dans ton navigateur et **aucune im
 | Tu veux forcer une capture | Bouton **« Capturer maintenant »** ou touche <kbd>C</kbd> |
 
 Autres possibilités : supprimer une capture (avec « Annuler »), visionneuse plein écran (flèches ← →), téléchargement d'une seule image, pause/reprise (<kbd>P</kbd>), petit son à chaque capture.
+
+### Prendre des notes en même temps
+
+Tu peux écrire dans Word (ou n'importe quel autre logiciel) pendant la capture :
+
+- les raccourcis <kbd>C</kbd> et <kbd>P</kbd> ne marchent **que quand la fenêtre de l'app est active**. Quand tu tapes dans Word, les touches vont à Word, jamais à l'app ;
+- la capture continue toute seule en arrière-plan ;
+- **ne mets pas la fenêtre Word par-dessus la zone des diapos** : l'app capture ce qui est réellement affiché à cet endroit.
 
 ### Exports
 
@@ -80,14 +107,17 @@ Quand une nouvelle image reste stable assez longtemps, elle est enregistrée en 
 Aucune étape de build : c'est du HTML, du CSS et du JavaScript.
 
 ```
-index.html        page de l'app
-css/style.css     styles (thème clair/sombre automatique)
-js/detector.js    détection des changements (fonctions pures)
-js/zip.js         création de ZIP
-js/pdf.js         création de PDF
-js/storage.js     sauvegarde IndexedDB
-js/app.js         interface et boucle de capture
-tests/            tests unitaires (Node) et de bout en bout (Playwright)
+index.html            page de l'app
+manifest.webmanifest  description de l'app installable (nom, icônes…)
+sw.js                 service worker : installation et fonctionnement hors ligne
+icons/                icônes (icon.svg est la source des PNG)
+css/style.css         styles (thème clair/sombre automatique)
+js/detector.js        détection des changements (fonctions pures)
+js/zip.js             création de ZIP
+js/pdf.js             création de PDF
+js/storage.js         sauvegarde IndexedDB
+js/app.js             interface et boucle de capture
+tests/                tests unitaires (Node), de bout en bout et d'installation (Playwright)
 ```
 
 ```bash
@@ -95,6 +125,7 @@ npm install
 npx playwright install chromium
 npm test            # tests unitaires
 npm run test:e2e    # faux cours simulé dans Chromium (nécessite python3 avec pypdf et Pillow, et pdftoppm)
+npm run test:pwa    # app installable + hors ligne (ouvre une fenêtre ; sous Linux sans écran : xvfb-run -a npm run test:pwa)
 ```
 
 Le test de bout en bout remplace le partage d'écran par une fausse visio : diapos avec animations, retours en arrière, écran noir, vignettes vidéo qui bougent, curseur de souris. Il vérifie ensuite le contenu des fichiers ZIP et PDF exportés.

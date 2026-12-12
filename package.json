@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test tests/unit.test.cjs",
     "test:e2e": "node tests/e2e.cjs",
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "test:pwa": "node tests/pwa.cjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

@@ -5,19 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Auto Slide Screenshot</title>
   <meta name="description" content="Capture automatiquement chaque diapo d'un cours en visio et exporte-les en PDF ou en ZIP. Tout reste sur ton ordinateur.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B8%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#3a6df0">
+  <meta name="application-name" content="Auto Slide Screenshot">
+  <meta name="apple-mobile-web-app-title" content="Slide Screenshot">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <span class="logo" aria-hidden="true">📸</span>
+      <img class="logo" src="icons/icon-192.png" alt="" width="44" height="44">
       <div>
         <h1>Auto Slide Screenshot</h1>
         <p>Capture automatique des diapos de tes cours en visio · export PDF ou ZIP</p>
       </div>
     </div>
-    <div class="privacy" title="Aucune image n'est envoyée sur Internet : tout est traité et stocké dans ton navigateur.">🔒 Tout reste sur ton ordinateur</div>
+    <div class="top-actions">
+      <div class="privacy" title="Aucune image n'est envoyée sur Internet : tout est traité et stocké dans ton navigateur.">🔒 Tout reste sur ton ordinateur</div>
+      <button id="btn-install" class="btn primary small" type="button" hidden>⬇ Installer l'app</button>
+    </div>
   </header>
 
   <div id="unsupported" class="banner" hidden>
@@ -138,7 +147,7 @@
   </main>
 
   <footer class="foot muted">
-    Raccourcis : <kbd>C</kbd> capturer maintenant · <kbd>P</kbd> pause / reprise.
+    Raccourcis (quand la fenêtre de l'app est active) : <kbd>C</kbd> capturer maintenant · <kbd>P</kbd> pause / reprise.
     Les captures sont gardées dans ce navigateur jusqu'à ce que tu cliques sur « Tout effacer ».
   </footer>
 
@@ -155,6 +164,32 @@
     <img id="lb-img" alt="">
     <button id="lb-next" class="lb-nav next" type="button" aria-label="Diapo suivante">›</button>
   </div>
+
+  <dialog id="install-dialog" class="dialog">
+    <form method="dialog">
+      <h2>Installer l'app sur ton ordinateur</h2>
+      <p class="muted">Une fois installée, elle s'ouvre dans sa propre fenêtre, avec une icône sur ton bureau ou dans le Dock, et marche même sans connexion. Tes captures sont conservées.</p>
+      <div class="install-steps">
+        <section>
+          <h3>Chrome (PC et Mac)</h3>
+          <p>Clique sur l'icône <strong>Installer</strong> (écran avec une flèche) à droite de la barre d'adresse, ou menu <strong>⋮ → Caster, enregistrer et partager → Installer la page en tant qu'application</strong>.</p>
+        </section>
+        <section>
+          <h3>Edge (PC et Mac)</h3>
+          <p>Menu <strong>… → Applications → Installer ce site en tant qu'application</strong>.</p>
+        </section>
+        <section>
+          <h3>Safari (Mac, macOS 14 ou plus récent)</h3>
+          <p>Menu <strong>Fichier → Ajouter au Dock</strong>.</p>
+        </section>
+        <section>
+          <h3>Firefox</h3>
+          <p>L'installation n'est pas disponible : ouvre cette page dans Chrome ou Edge pour l'installer.</p>
+        </section>
+      </div>
+      <div class="dialog-actions"><button class="btn primary" value="close">J'ai compris</button></div>
+    </form>
+  </dialog>
 
   <div id="toast" class="toast" hidden>
     <span id="toast-text"></span>
